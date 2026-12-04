@@ -1,0 +1,13 @@
+{
+  "name": "cyropass",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node tools/build-wordlist.mjs && esbuild script.js --bundle --format=iife --target=es2018 --minify --outfile=script.min.js && esbuild style.css --minify --outfile=style.min.css",
+    "test": "node --test"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  }
+}

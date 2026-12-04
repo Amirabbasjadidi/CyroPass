@@ -1,230 +1,311 @@
-const clickSound = new Audio("assets/sound/click.mp3");
-document.getElementById("generate").addEventListener("click", () => {
-  clickSound.currentTime = 0;
-  clickSound.play();
-  const length = parseInt(document.getElementById("length").value, 10);
-  const regexInput = document.getElementById("regex").value;
-  const passwordField = document.getElementById("password");
-  const ambiguous = document.getElementById("Ambiguous").checked;
+import * as gen from "./generator.js";
 
-  try {
-    let charset = buildCharsetFromRegex(regexInput);
-
-    if (!charset) {
-      throw new Error("Empty charset");
-    }
-
-    if (!ambiguous) {
-      const ambiguousChars = "Il1O0";
-      charset = charset.split('').filter(ch => !ambiguousChars.includes(ch)).join('');
-    }
-
-    let password = "";
-    const charsetLength = charset.length;
-    const randomArray = new Uint32Array(length);
-    window.crypto.getRandomValues(randomArray);
-
-    for (let i = 0; i < length; i++) {
-      const randIndex = randomArray[i] % charsetLength;
-      password += charset[randIndex];
-    }
-
-    passwordField.value = password;
-
-  } catch (e) {
-    passwordField.value = "Invalid Characters!";
-    console.error("Regex error:", e.message);
-  }
-});
-
-function buildCharsetFromRegex(input) {
-  let charset = "";
-
-  if (input.includes("\\w")) charset += "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_";
-  if (input.includes("\\d")) charset += "0123456789";
-  if (input.includes("\\sym")) charset += "!@#$%^&*()_+[]{}|;:,.<>?/`~";
-  if (input.includes("?")) charset += "?";
-  if (input.includes("-")) charset += "-";
-
-  const bracketMatches = input.match(/\[(.*?)\]/g);
-  if (bracketMatches) {
-    bracketMatches.forEach(match => {
-      const inner = expandRanges(match.replace(/[\[\]\\]/g, ""));
-      charset += inner;
-    });
-  }
-
-  return [...new Set(charset)].join('');
-}
-
-function expandRanges(input) {
-  return input.replace(/([a-zA-Z0-9])\-([a-zA-Z0-9])/g, (_, start, end) => {
-    let range = "";
-    for (let i = start.charCodeAt(0); i <= end.charCodeAt(0); i++) {
-      range += String.fromCharCode(i);
-    }
-    return range;
-  });
-}
-
-document.getElementById("password").addEventListener("click", () => {
-  const passwordField = document.getElementById("password");
-  const password = passwordField.value;
-
-  if (!password) return;
-
-  navigator.clipboard.writeText(password).then(() => {
-    showCopiedTooltip(passwordField);
-  }).catch(err => {
-    console.error("Failed to copy!", err);
-  });
-});
-
-function showCopiedTooltip() {
-  const tooltip = document.createElement("div");
-  tooltip.textContent = "Copied!";
-  tooltip.style.position = "fixed";
-  tooltip.style.background = "#000";
-  tooltip.style.color = "#fff";
-  tooltip.style.padding = "8px 16px";
-  tooltip.style.borderRadius = "8px";
-  tooltip.style.fontSize = "14px";
-  tooltip.style.boxShadow = "0 4px 8px rgba(0, 0, 0, 0.3)";
-  tooltip.style.zIndex = "9999";
-  tooltip.style.transition = "all 0.5s ease-in-out";
-
-  const isMobile = 'ontouchstart' in window || navigator.maxTouchPoints > 0;
-
-  if (isMobile) {
-    tooltip.style.top = "-50px";
-    tooltip.style.left = "50%";
-    tooltip.style.transform = "translateX(-50%)";
-    document.body.appendChild(tooltip);
-    setTimeout(() => {
-      tooltip.style.top = "20px";
-    }, 50);
-    setTimeout(() => {
-      tooltip.style.top = "-50px";
-    }, 2000);
-  } else {
-    tooltip.style.bottom = "20px";
-    tooltip.style.left = "-200px";
-    document.body.appendChild(tooltip);
-    setTimeout(() => {
-      tooltip.style.left = "20px";
-    }, 50);
-    setTimeout(() => {
-      tooltip.style.left = "-200px";
-    }, 2000);
-  }
-
-  setTimeout(() => {
-    tooltip.remove();
-  }, 2700);
-}
-
-const themeToggle = document.getElementById("theme-toggle");
-const themeIcon   = document.getElementById("theme-icon");
-
-function updateIcon() {
-  if (document.body.classList.contains("dark-mode")) {
-    themeIcon.src = "assets/images/Night.webp";
-    themeIcon.alt = "Light Mode";
-  } else {
-    themeIcon.src = "assets/images/Day.webp";
-    themeIcon.alt = "Dark Mode";
-  }
-}
-
-function applySavedTheme() {
-  const saved = localStorage.getItem("theme");
-  if (saved === "dark") document.body.classList.add("dark-mode");
-  updateIcon();
-}
-applySavedTheme();
-
-function animatedThemeChange() {
-  const toDark = !document.body.classList.contains("dark-mode");
-
-  document.body.style.pointerEvents = "none";
-  document.body.style.cursor = "default";
-
-  const overlay = document.createElement("div");
-  overlay.className = "theme-overlay";
-  overlay.style.background = toDark ? "#1e1e1e" : "#ccc";
-
-  overlay.style.transformOrigin = toDark ? "top left" : "bottom right";
-  overlay.style.transform = "scale(0)";
-  document.body.appendChild(overlay);
-
-  requestAnimationFrame(() => {
-    overlay.style.transform = "scale(1)";
-  });
-
-  overlay.addEventListener("transitionend", function handler() {
-    overlay.removeEventListener("transitionend", handler);
-
-    document.body.classList.toggle("dark-mode", toDark);
-    localStorage.setItem("theme", toDark ? "dark" : "light");
-    updateIcon();
-
-    overlay.style.transitionDelay = "100ms";
-    overlay.style.transformOrigin = toDark ? "bottom right" : "top left";
-    overlay.style.transform = "scale(0)";
-
-    overlay.addEventListener("transitionend", () => {
-      overlay.remove();
-
-      document.body.style.pointerEvents = "";
-      document.body.style.cursor = "";
-    }, { once: true });
-  });
-}
-
-themeToggle.addEventListener("click", animatedThemeChange);
-
-
+const $ = (id) => document.getElementById(id);
 const SETTINGS_KEY = "cyropass_settings";
+// Only settings are persisted; generated passwords never leave the DOM.
+const FIELDS = ["length", "count", "upper", "lower", "digits", "symbols", "advanced", "regex",
+  "excludeAmbiguous", "guarantee", "words", "separator", "capitalize", "appendDigit"];
+const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+const clickSound = new Audio("assets/sound/click.mp3");
+let soundOn = false;
+let wordlist = null;
+
+/* ---------- settings ---------- */
+
+function getType() {
+  return document.querySelector('input[name="type"]:checked').value;
+}
 
 function saveSettings() {
-  const settings = {
-    length:   document.getElementById("length").value,
-    regex:    document.getElementById("regex").value,
-    ambiguous:document.getElementById("Ambiguous").checked
-  };
-  localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+  const s = { v: 2, type: getType(), sound: soundOn };
+  for (const id of FIELDS) {
+    const el = $(id);
+    s[id] = el.type === "checkbox" ? el.checked : el.value;
+  }
+  try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(s)); } catch {}
 }
 
 function restoreSettings() {
-  const raw = localStorage.getItem(SETTINGS_KEY);
-  if (!raw) return;
+  let s;
+  try { s = JSON.parse(localStorage.getItem(SETTINGS_KEY)); } catch {}
+  if (!s || typeof s !== "object") return;
+  if (!s.v) {
+    // v1: "ambiguous" checked meant *include* look-alikes; custom patterns stay in advanced mode.
+    if (typeof s.ambiguous === "boolean") s.excludeAmbiguous = !s.ambiguous;
+    s.advanced = !!s.regex && s.regex !== gen.DEFAULT_PATTERN;
+  }
+  for (const id of FIELDS) {
+    const el = $(id), val = s[id];
+    if (el.type === "checkbox") { if (typeof val === "boolean") el.checked = val; }
+    else if (typeof val === "string" && (el.tagName !== "SELECT" || [...el.options].some((o) => o.value === val))) el.value = val;
+  }
+  const radio = document.querySelector(`input[name="type"][value="${s.type === "passphrase" ? "passphrase" : "password"}"]`);
+  radio.checked = true;
+  soundOn = s.sound === true;
+}
+
+/* ---------- generation ---------- */
+
+function setStatus(msg) {
+  $("status").textContent = msg;
+}
+
+function clampField(id, min, max, fallback) {
+  const v = gen.clampInt($(id).value, min, max, fallback);
+  $(id).value = v;
+  return v;
+}
+
+async function loadWordlist() {
+  if (wordlist) return wordlist;
+  // Loaded with a <script> tag (not fetch) so it also works from file://.
+  if (!window.CYROPASS_WORDLIST) {
+    await new Promise((resolve, reject) => {
+      const s = document.createElement("script");
+      s.src = "assets/wordlist.js";
+      s.onload = resolve;
+      s.onerror = () => { s.remove(); reject(new Error("Could not load the wordlist")); };
+      document.head.appendChild(s);
+    });
+  }
+  return (wordlist = gen.parseWordlist(window.CYROPASS_WORDLIST));
+}
+
+function currentSets() {
+  if ($("advanced").checked) return gen.parsePattern($("regex").value);
+  const sets = {
+    upper: $("upper").checked ? gen.UPPER : "",
+    lower: $("lower").checked ? gen.LOWER : "",
+    digits: $("digits").checked ? gen.DIGITS : "",
+    symbols: $("symbols").checked ? gen.SYMBOLS : "",
+  };
+  if (!Object.values(sets).join("")) throw new Error("Select at least one character type");
+  return sets;
+}
+
+let generation = 0;
+async function generate() {
+  const run = ++generation;
+  const count = clampField("count", 1, 10, 1);
+  let values, bits;
   try {
-    const s = JSON.parse(raw);
-    if (s.length)    document.getElementById("length").value   = s.length;
-    if (s.regex)     document.getElementById("regex").value    = s.regex;
-    if (typeof s.ambiguous === "boolean")
-                     document.getElementById("Ambiguous").checked = s.ambiguous;
-  } catch {}
+    if (getType() === "passphrase") {
+      const words = clampField("words", 3, 20, 5);
+      const list = await loadWordlist();
+      if (run !== generation) return;
+      const opts = { wordlist: list, words, separator: $("separator").value,
+        capitalize: $("capitalize").checked, appendDigit: $("appendDigit").checked };
+      values = Array.from({ length: count }, () => gen.generatePassphrase(opts));
+      bits = gen.entropyBits(words, list.length) + (opts.appendDigit ? Math.log2(10) : 0);
+    } else {
+      const length = clampField("length", gen.MIN_LENGTH, gen.MAX_LENGTH, 12);
+      const sets = currentSets();
+      const excludeAmbiguous = $("excludeAmbiguous").checked;
+      const opts = { length, sets, excludeAmbiguous, guarantee: $("guarantee").checked };
+      values = Array.from({ length: count }, () => gen.generatePassword(opts));
+      bits = gen.entropyBits(length, gen.poolSize(sets, excludeAmbiguous));
+    }
+  } catch (e) {
+    if (run !== generation) return;
+    renderResults([]);
+    renderStrength(null);
+    setStatus(e.message);
+    saveSettings();
+    return;
+  }
+  saveSettings(); // stores the clamped values, never the passwords
+  setStatus("");
+  renderResults(values);
+  renderStrength(bits);
+}
+
+function renderResults(values) {
+  const box = $("results");
+  const n = Math.max(values.length, 1);
+  $("results-label").textContent = n > 1 ? "Passwords" : "Password";
+  box.replaceChildren();
+  for (let i = 0; i < n; i++) {
+    const row = document.createElement("div");
+    row.className = "result-row";
+    const input = document.createElement("input");
+    input.type = "text";
+    input.readOnly = true;
+    input.className = "result";
+    input.spellcheck = false;
+    input.autocomplete = "off";
+    input.value = values[i] ?? "";
+    input.setAttribute("aria-label", n > 1 ? `Password ${i + 1}` : "Password");
+    if (i === 0) input.id = "password";
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.textContent = "Copy";
+    btn.disabled = !values[i];
+    btn.setAttribute("aria-label", n > 1 ? `Copy password ${i + 1}` : "Copy password");
+    input.addEventListener("click", () => copy(input));
+    btn.addEventListener("click", () => copy(input));
+    row.append(input, btn);
+    box.append(row);
+  }
+}
+
+function renderStrength(bits) {
+  const bar = $("strength-bar");
+  if (bits == null) {
+    bar.value = 0;
+    $("strength-text").textContent = "–";
+    return;
+  }
+  bar.value = Math.min(bits, 128);
+  $("strength-text").textContent = `${gen.strengthLabel(bits)} · ${Math.floor(bits)} bits`;
+}
+
+/* ---------- clipboard + toast ---------- */
+
+async function copy(input) {
+  if (!input.value) return;
+  try {
+    await navigator.clipboard.writeText(input.value);
+  } catch {
+    // Fallback for browsers/contexts without the async clipboard API.
+    input.select();
+    if (!document.execCommand("copy")) { setStatus("Copy failed – select the text and copy it manually"); return; }
+  }
+  showToast("Copied!");
+}
+
+let toastTimer;
+function showToast(text) {
+  const t = $("toast");
+  t.textContent = "";
+  t.classList.remove("show");
+  clearTimeout(toastTimer);
+  requestAnimationFrame(() => {
+    t.textContent = text; // re-set so screen readers announce repeated copies
+    t.classList.add("show");
+    toastTimer = setTimeout(() => t.classList.remove("show"), 2000);
+  });
+}
+
+/* ---------- sound ---------- */
+
+function renderSound() {
+  $("sound-toggle").setAttribute("aria-pressed", String(soundOn));
+  $("sound-toggle").title = soundOn ? "Sound on" : "Sound off";
+}
+
+function playClick() {
+  if (!soundOn) return;
+  clickSound.currentTime = 0;
+  clickSound.play().catch(() => {});
+}
+
+/* ---------- theme ---------- */
+
+const root = document.documentElement;
+const darkQuery = matchMedia("(prefers-color-scheme: dark)");
+
+function updateIcon() {
+  const dark = root.classList.contains("dark-mode");
+  $("theme-icon").src = dark ? "assets/images/Night.webp" : "assets/images/Day.webp";
+  $("theme-toggle").setAttribute("aria-label", dark ? "Switch to light mode" : "Switch to dark mode");
+}
+
+function setTheme(dark, persist) {
+  root.classList.toggle("dark-mode", dark);
+  if (persist) try { localStorage.setItem("theme", dark ? "dark" : "light"); } catch {}
+  updateIcon();
+}
+
+darkQuery.addEventListener("change", (e) => {
+  let saved = null;
+  try { saved = localStorage.getItem("theme"); } catch {}
+  if (!saved) setTheme(e.matches, false);
+});
+
+function animatedThemeChange() {
+  const toDark = !root.classList.contains("dark-mode");
+  if (reducedMotion.matches) return setTheme(toDark, true);
+
+  document.body.classList.add("busy");
+  const overlay = document.createElement("div");
+  overlay.className = `theme-overlay ${toDark ? "to-dark" : "to-light"}`;
+  document.body.appendChild(overlay);
+  requestAnimationFrame(() => requestAnimationFrame(() => overlay.classList.add("grow")));
+
+  overlay.addEventListener("transitionend", () => {
+    setTheme(toDark, true);
+    overlay.classList.add("shrink");
+    overlay.addEventListener("transitionend", () => {
+      overlay.remove();
+      document.body.classList.remove("busy");
+    }, { once: true });
+  }, { once: true });
+}
+
+/* ---------- help tooltip ---------- */
+
+const helpWrap = document.querySelector(".tooltip");
+function setHelp(open) {
+  helpWrap.classList.toggle("open", open);
+  $("help-btn").setAttribute("aria-expanded", String(open));
+}
+
+/* ---------- wiring ---------- */
+
+function syncPanels() {
+  const phrase = getType() === "passphrase";
+  $("password-options").hidden = phrase;
+  $("passphrase-options").hidden = !phrase;
+  $("simple-options").hidden = $("advanced").checked;
+  $("advanced-options").hidden = !$("advanced").checked;
 }
 
 restoreSettings();
+renderSound();
+updateIcon();
+syncPanels();
 
-["input", "change"].forEach(evt => {
-  document.getElementById("length")   .addEventListener(evt, saveSettings);
-  document.getElementById("regex")    .addEventListener(evt, saveSettings);
-  document.getElementById("Ambiguous").addEventListener(evt, saveSettings);
+document.querySelector(".window-body").addEventListener("change", () => {
+  syncPanels();
+  saveSettings();
+});
+$("regex").addEventListener("input", saveSettings);
+
+$("generate").addEventListener("click", () => {
+  playClick();
+  generate();
 });
 
-document.getElementById("generate").addEventListener("click", () => {
+document.querySelector(".window-body").addEventListener("keydown", (e) => {
+  if (e.key === "Enter" && e.target.matches("input:not(.result), select")) {
+    e.preventDefault();
+    playClick();
+    generate();
+  }
+});
+
+$("reset-regex").addEventListener("click", () => {
+  $("regex").value = gen.DEFAULT_PATTERN;
+  saveSettings();
+  $("regex").focus();
+});
+
+$("sound-toggle").addEventListener("click", () => {
+  soundOn = !soundOn;
+  renderSound();
   saveSettings();
 });
 
-const DEFAULTS = { regex: "[\\w\\d\\sym?-]" };
+$("theme-toggle").addEventListener("click", animatedThemeChange);
 
-document.getElementById("reset-regex").addEventListener("click", () => {
-  const input = document.getElementById("regex");
-  input.value = DEFAULTS.regex;
-  saveSettings();
-  input.focus();
-});
+$("help-btn").addEventListener("click", () => setHelp(true));
+$("help-btn").addEventListener("focus", () => setHelp(true));
+$("help-btn").addEventListener("blur", () => setHelp(false));
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") setHelp(false); });
+document.addEventListener("pointerdown", (e) => { if (!helpWrap.contains(e.target)) setHelp(false); });
 
+generate();
+
+if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+  navigator.serviceWorker.register("sw.js").catch(() => {});
+}
