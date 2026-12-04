@@ -1,115 +1,79 @@
-# CyroPass – Free Password Generator (No Ads)
+<div align="center">
 
-![CyroPass Screenshot](https://github.com/Amirabbasjadidi/CyroPass/blob/main/assets/images/CyroPass.png)
+<img src="assets/images/lock-icon.png" alt="" width="72">
 
-**CyroPass** is a free and open-source password generator focused on privacy, simplicity, and performance.  
-⚡ Instant, secure, and fully client-side — with **no ads**, **no tracking**, and **no data collection**.
+# CyroPass
 
-> 🔐 **Generate strong, customizable passwords directly in your browser.**
+**A free, private password and passphrase generator with a retro Windows 98 look.**
 
----
+No ads, no tracking, no backend. Everything runs in your browser.
 
-## 🔥 Why CyroPass?
+[**Try it at cyropass.xyz**](https://cyropass.xyz)
 
-- ✅ **No Ads / No Analytics** – 100% privacy-first
-- 🔒 **Secure & Random** – Uses `window.crypto` for cryptographic randomness
-- 🌙 **Dark Mode Support** – Easy on the eyes, perfect for night use
-- 🚀 **Ultra-Fast Performance** – Scores Grade A on GTmetrix
-- 🎲 **Unbiased** – Rejection sampling (no modulo bias) and a crypto-based Fisher–Yates shuffle
-- ☑️ **Simple or Advanced** – Tick A-Z / a-z / 0-9 / Symbols, or write a character pattern
-- 🗝️ **Passphrases** – 3–20 words from the bundled EFF large wordlist, with separator, capitalization and digit options
-- 📊 **Strength Meter** – Entropy in bits with a Very weak → Very strong rating
-- ✅ **At Least One of Each Type** – Guarantees every selected character class appears
-- 🧠 **Exclude Ambiguous Characters** – Drops look-alikes: ``I l 1 O 0 o | ` ' "``
-- 📋 **Copy Button & Batch Mode** – Generate 1–10 at once, each with its own copy button
-- 🖥️ **Retro UI** – Windows 98 look in light and dark mode (follows your OS by default)
-- ♿ **Accessible** – Keyboard-friendly, screen-reader labels, reduced-motion support
-- 🌍 **Works Offline** – Installable PWA; a service worker caches everything after the first visit
-- 🛡️ **Strict CSP** – No inline scripts or styles, no external requests
-- 🚫 No backend, no cookies, no telemetry
+<img src="assets/images/screenshot-light.png" alt="CyroPass in light mode" width="360">
+&nbsp;
+<img src="assets/images/screenshot-dark.png" alt="CyroPass in dark mode" width="360">
 
----
+</div>
 
-## 🌐 Try it Now
+## Features
 
-👉 **[cyropass.xyz](https://cyropass.xyz)** – Fast, free, and privacy-respecting password generation.
+- **Cryptographically secure:** all randomness comes from `crypto.getRandomValues`, with rejection sampling (no modulo bias) and a Fisher–Yates shuffle.
+- **Passwords:** 4–128 characters. Pick character types with checkboxes, or write your own pattern in advanced mode.
+- **Passphrases:** 3–20 words from the EFF large wordlist, with a choice of separator, capitalization and an optional digit.
+- **Strength meter:** shows the entropy in bits and a rating from *Very weak* to *Very strong*.
+- **Sensible options:** guarantee at least one character of each selected type, and exclude look-alikes (``I l 1 O 0 o | ` ' "``).
+- **Batch mode:** generate up to 10 at once, each with its own copy button.
+- **Light and dark themes:** follows your OS by default.
+- **Works offline:** installable as a PWA. A service worker caches the app after your first visit.
+- **Private by design:** strict CSP, no external requests, no cookies. Only your settings are saved, and generated passwords never are.
+- **Accessible:** works with the keyboard and screen readers, and respects reduced-motion settings.
 
----
+## Usage
 
-## ✏️ How to Use
+1. Choose **Password** or **Passphrase**.
+2. Set the length (or word count) and the options you want.
+3. Press **Generate** or <kbd>Enter</kbd>. A password is also generated when the page opens.
+4. Click the password or **Copy** to copy it.
 
-1. **Pick Password or Passphrase**
-2. **Password:** choose a length (4–128) and tick the character types.
-   Tick **Advanced (pattern)** to write your own pattern instead, e.g. `[\w\d\sym?-]`:
-   - `\w` → letters + digits + underscore
-   - `\d` → digits, `\l` → lowercase, `\u` → uppercase
-   - `\sym` → symbols (`!@#$%^&*` etc.)
-   - `a-z`, `0-5` → ranges; anything else is a literal character
-   - `-` at the start or end of a group is literal; escape with `\-`, `\[`, `\]`, `\\`
-3. **Passphrase:** choose the number of words, separator, capitalization and an optional digit.
-4. **Press Generate or Enter** – a password is also generated when the page opens.
-5. **Click the password or Copy** to copy it.
+### Advanced pattern syntax
 
-All processing happens **locally in your browser** — nothing is sent anywhere.
-Only your settings are saved (in `localStorage`); generated passwords are never stored.
+Tick **Advanced (pattern)** to define the allowed characters yourself, e.g. `[\w\d\sym?-]`:
 
----
+| Token | Meaning |
+| --- | --- |
+| `\w` | Letters, digits and `_` |
+| `\d` | Digits |
+| `\l` / `\u` | Lowercase / uppercase letters |
+| `\sym` | Symbols (`!@#$%^&*` …) |
+| `a-z`, `0-5` | Character ranges |
+| anything else | That literal character |
 
-## 🛠️ Development
+A `-` at the start or end of a group is literal. Escape special characters with `\-`, `\[`, `\]` or `\\`.
 
-`index.html` loads `script.min.js` and `style.min.css`. They are build output, so never edit them by hand:
+## Development
+
+You'll need Node.js 18 or newer.
 
 ```bash
-npm install && npm run build
+npm install
+npm run build   # bundles script.js → script.min.js and style.css → style.min.css
+npm test        # runs the generator tests (node --test)
 ```
 
-`generator.js` holds all generation logic and is shared by the browser bundle and the tests (`npm test`, or `node --test`).
-Serve the folder locally (e.g. `npx serve .`); the service worker needs `http://localhost` or HTTPS.
-When releasing, bump `VERSION` in `sw.js` so old caches are cleared.
+- `generator.js` holds all the generation logic. Both the browser bundle and the tests use it.
+- `script.min.js` and `style.min.css` are build output, so don't edit them by hand.
+- Serve the folder locally (e.g. `npx serve .`). The service worker needs `localhost` or HTTPS.
+- When you release, bump `VERSION` in `sw.js` so old caches are cleared.
 
----
+## Contributing
 
-## 📚 Credits
+Bug reports, ideas and pull requests are welcome. You can [open an issue](https://github.com/Amirabbasjadidi/CyroPass/issues), or fork the repo and send a PR.
+If you find CyroPass useful, a ⭐ helps others discover it.
 
-Passphrases use the [EFF Large Wordlist](https://www.eff.org/dice) by the Electronic Frontier Foundation,
-licensed under [CC BY 3.0 US](https://creativecommons.org/licenses/by/3.0/us/) and bundled unmodified as `assets/eff_large_wordlist.txt`.
+## Credits & License
 
----
+- Code is released under the [MIT License](LICENSE).
+- Passphrases use the [EFF Large Wordlist](https://www.eff.org/dice) by the Electronic Frontier Foundation, licensed under [CC BY 3.0 US](https://creativecommons.org/licenses/by/3.0/us/) and bundled unmodified.
 
-## 💖 Support the Project
-
-If you find **CyroPass** useful or care about **open-source, ad-free web tools**, please consider:
-
-🌟 **[Starring the project on GitHub](https://github.com/Amirabbasjadidi/CyroPass)** – it helps others discover it and supports development!
-
----
-
-## 🤝 Contributing
-
-Found a bug? Have a feature idea?
-
-You're welcome to contribute!
-
-- 🛠️ **Fork** the repository
-- 📥 Create your branch and make changes
-- 📤 **Submit a Pull Request** with your improvement
-
-Don't know how to code?  
-No problem — just **open an issue** describing the problem or suggestion. Every bit helps!
-
-> Contributions are encouraged and appreciated 💚
-
----
-
-## 📄 License
-
-Licensed under the [MIT License](LICENSE) (the bundled EFF wordlist is CC BY 3.0 US, see LICENSE).  
-Free to use, modify, and share — just keep the license notice.
-
----
-
-## 👤 Author
-
-Created with care by [**Amirabbas Jadidi**](https://amirabbasjadidi.ir)
-
----
+Made by [**Amirabbas Jadidi**](https://amirabbasjadidi.ir).
