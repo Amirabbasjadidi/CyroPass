@@ -7,20 +7,29 @@
   font-display: swap;
 }
 
+[hidden] { display: none !important; }
+
+*, *::before, *::after { box-sizing: border-box; }
+
 body {
-  box-sizing: border-box;
   background-color: teal;
   font-family: "windows-98", sans-serif;
   margin: 0;
-  padding: 20px;
+  padding: 20px 12px;
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  height: 100vh;
+  gap: 16px;
+  min-height: 100vh;
+  min-height: 100dvh;
 }
 
+body.busy { pointer-events: none; }
+
 .window {
-  width: 320px;
+  width: 340px;
+  max-width: 100%;
   border: 2px solid #000;
   box-shadow: 4px 4px 0 #444;
   background-color: #ccc;
@@ -37,28 +46,31 @@ body {
   font-size: 14px;
 }
 
-.title-bar-text {
-  font-weight: bold;
-}
+.title-bar-text { font-weight: bold; }
 
 .title-bar-controls {
   display: flex;
   align-items: center;
-  justify-content: center;
-  height: 40px;
+  gap: 2px;
 }
 
 .title-bar-controls button {
   background-color: #ccc;
+  color: #000;
   border: 1px solid #000;
   width: 18px;
   height: 18px;
   font-size: 12px;
+  padding: 0;
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
 }
+
+#sound-toggle .snd-on { display: none; }
+#sound-toggle[aria-pressed="true"] .snd-on { display: inline; }
+#sound-toggle[aria-pressed="true"] .snd-off { display: none; }
 
 .window-body {
   padding: 12px;
@@ -66,64 +78,7 @@ body {
   color: #000;
 }
 
-h1 {
-  font-size: 20px;
-  margin: 0;
-}
-
-.field-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 10px;
-}
-
-.field-row .left-side {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.field-row .right-side {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-
-.field-row-stacked {
-  display: flex;
-  flex-direction: column;
-  margin-bottom: 10px;
-}
-
-input[type="text"],
-input[type="number"] {
-  padding: 4px;
-  border: 2px inset #aaa;
-  font-size: 14px;
-  background-color: white;
-}
-
-input[readonly] {
-  background-color: #f5f5f5;
-}
-
-button {
-  padding: 4px 12px;
-  background-color: #ccc;
-  border: 2px outset #fff;
-  cursor: pointer;
-  font-size: 14px;
-  font-family: "windows-98", sans-serif;
-}
-.app-title {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 5px;
-  margin-bottom: 8px;
-}
+h1 { font-size: 20px; margin: 0; }
 
 p {
   margin-top: 0;
@@ -132,7 +87,98 @@ p {
   text-align: center;
 }
 
+label, .label, legend { font-size: 14px; }
 
+.field-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.field-row-end { justify-content: flex-end; margin-bottom: 0; }
+
+.field-row-stacked {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-bottom: 10px;
+}
+
+fieldset {
+  border: 2px groove #fff;
+  margin: 0 0 10px;
+  padding: 4px 8px 6px;
+}
+
+.mode-row { display: flex; gap: 16px; }
+
+.grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px 8px;
+}
+
+.checks {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 10px;
+}
+
+.checks label, fieldset label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
+
+input[type="checkbox"], input[type="radio"] { margin: 0; }
+
+.hint { font-size: 12px; color: #333; }
+
+input[type="text"],
+input[type="number"],
+select {
+  padding: 4px;
+  border: 2px inset #aaa;
+  border-radius: 0;
+  font-size: 14px;
+  font-family: inherit;
+  background-color: white;
+  color: #000;
+}
+
+input[type="number"] { width: 72px; }
+
+input[readonly] { background-color: #f5f5f5; }
+
+button {
+  padding: 4px 12px;
+  background-color: #ccc;
+  color: #000;
+  border: 2px outset #fff;
+  border-radius: 0;
+  cursor: pointer;
+  font-size: 14px;
+  font-family: "windows-98", sans-serif;
+}
+
+button:active:not(:disabled) { border-style: inset; }
+button:disabled { color: #808080; cursor: default; }
+
+/* Win98-style dotted focus rectangle */
+:focus-visible { outline: 1px dotted #000; outline-offset: 2px; }
+.title-bar :focus-visible { outline-color: #fff; }
+
+.app-title {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  margin-bottom: 8px;
+}
 
 .icon {
   width: 50px;
@@ -140,47 +186,101 @@ p {
   image-rendering: pixelated;
 }
 
-.tooltip {
-  position: relative;
-  display: inline-block;
+/* results */
+#results { display: flex; flex-direction: column; gap: 4px; }
+
+.result-row { display: flex; gap: 4px; }
+
+.result-row input {
+  flex: 1;
+  min-width: 0;
+  cursor: pointer;
+  font-family: Consolas, "Courier New", monospace;
 }
+
+.result-row button { padding: 2px 8px; }
+
+/* strength meter */
+.strength {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+  font-size: 13px;
+}
+
+.strength span { white-space: nowrap; min-width: 9.5em; }
+
+progress {
+  -webkit-appearance: none;
+  appearance: none;
+  flex: 1;
+  height: 16px;
+  border: 2px inset #aaa;
+  background: #fff;
+  padding: 1px;
+}
+progress::-webkit-progress-bar { background: #fff; }
+progress::-webkit-progress-value { background: repeating-linear-gradient(to right, navy 0 8px, transparent 8px 10px); }
+progress::-moz-progress-bar { background: repeating-linear-gradient(to right, navy 0 8px, transparent 8px 10px); }
+
+/* status bar */
+.status-bar {
+  border-top: 1px solid #808080;
+  box-shadow: inset 1px 1px #808080, inset -1px -1px #fff;
+  margin: 0;
+  padding: 3px 6px;
+  font-size: 13px;
+  color: #a00000;
+  background: #ccc;
+  min-height: 22px;
+}
+.status-bar:empty::before { content: "Ready"; color: #000; }
+
+/* help tooltip */
+.tooltip { position: relative; display: inline-block; }
 
 .tooltip-box {
   visibility: hidden;
   opacity: 0;
   position: absolute;
-  bottom: 155%;
-  left: 50%;
-  transform: translateX(-50%);
-  background-color: #f0f0f0;
-  border: 2px solid #000;
-  padding: 4px 8px;
+  top: calc(100% + 6px);
+  right: -6px;
+  background-color: #ffffe1;
+  border: 1px solid #000;
+  padding: 6px 8px;
   font-size: 12px;
   color: #000;
-  font-family: "windows-98", sans-serif;
-  box-shadow: 2px 2px 0px #444;
+  box-shadow: 2px 2px 0 #444;
   transition: opacity 0.2s;
   z-index: 1000;
-  width: 220px;
-  max-height: 100px;
-  overflow-y: auto;
+  width: 240px;
+  max-width: calc(100vw - 24px);
   white-space: normal;
-  word-wrap: break-word;
+  overflow-wrap: break-word;
 }
 
-.tooltip:hover .tooltip-box {
-  visibility: visible;
-  opacity: 1;
-}
+.tooltip:hover .tooltip-box,
+.tooltip.open .tooltip-box { visibility: visible; opacity: 1; }
 
-.footer {
-  width: 100%;
-  text-align: center;
-  margin-top: 20px;
-  position: absolute;
-  bottom: 10px;
-  left: 0;
+/* toast (Win98 balloon) */
+.toast {
+  position: fixed;
+  bottom: 20px;
+  left: 20px;
+  transform: translateX(calc(-100% - 40px));
+  background: #ffffe1;
+  color: #000;
+  border: 1px solid #000;
+  box-shadow: 2px 2px 0 #444;
+  padding: 6px 14px;
+  font-size: 14px;
+  z-index: 9999;
+  transition: transform 0.5s ease-in-out;
 }
+.toast.show { transform: none; }
+
+.footer { text-align: center; }
 
 .github-icon {
   width: 40px;
@@ -188,110 +288,26 @@ p {
   image-rendering: pixelated;
   transition: transform 0.2s ease;
 }
-
-.github-icon:hover {
-  transform: scale(1.1);
-}
-
-#password {
-  cursor: pointer;
-}
-
-.tooltip button {
-  margin-left: 2px;
-}
-
-body.dark-mode {
-  background-color: #004040;
-  color: #ddd;
-}
-body.dark-mode .window {
-  background-color: #1e1e1e;
-  border-color: #444;
-  box-shadow: 4px 4px 0 #000;
-  color: #ddd;
-}
-
-body.dark-mode .window-body {
-  background: #2a2a2a;
-  color: #eee;
-}
-
-body.dark-mode .title-bar {
-  background: #000080;
-  color: #fff;
-}
-
-body.dark-mode input[type="text"],
-body.dark-mode input[type="number"] {
-  background-color: #2a2a2a;
-  color: #eee;
-  border-color: #555;
-}
-
-body.dark-mode input[readonly] {
-  background-color: #333;
-  color: #ccc;
-}
-
-body.dark-mode button {
-  background-color: #444;
-  color: #ccc;
-  border: 2px outset #666;
-}
-
-body.dark-mode .tooltip-box {
-  background-color: #1c1c1c;
-  color: #ddd;
-  border-color: #444;
-}
-
-body.dark-mode .github-icon {
-  filter: invert(1);
-}
-
-body.dark-mode input[type="checkbox"] {
-  appearance: none;
-  width: 16px;
-  height: 16px;
-  background-color: #2a2a2a;
-  border: 2px solid #555;
-  border-radius: 2px;
-  cursor: pointer;
-  position: relative;
-}
-
-body.dark-mode input[type="checkbox"]:checked::after {
-  content: "";
-  position: absolute;
-  left: 3px;
-  width: 4px;
-  height: 8px;
-  border: solid #ccc;
-  border-width: 0 2px 2px 0;
-  transform: rotate(45deg);
-}
+.github-icon:hover { transform: scale(1.1); }
 
 .theme-overlay {
   position: fixed;
   inset: 0;
-  background: #1e1e1e;
+  background: #ccc;
   transform: scale(0);
+  transform-origin: bottom right;
   transition: transform 0.6s cubic-bezier(.4, 0, .2, 1);
   z-index: 9999;
   pointer-events: none;
 }
+.theme-overlay.to-dark { background: #1e1e1e; transform-origin: top left; }
+.theme-overlay.grow { transform: scale(1); }
+.theme-overlay.shrink { transform: scale(0); transition-delay: 100ms; transform-origin: top left; }
+.theme-overlay.to-dark.shrink { transform-origin: bottom right; }
 
-.input-wrapper {
-  position: relative;
-  width: 100%;
-}
+.input-wrapper { position: relative; width: 100%; }
 
-.input-wrapper input {
-  width: 100%;
-  padding-right: 24px;
-  box-sizing: border-box;
-}
+.input-wrapper input { width: 100%; padding-right: 24px; }
 
 .reset-inside {
   position: absolute;
@@ -305,68 +321,112 @@ body.dark-mode input[type="checkbox"]:checked::after {
   line-height: 1;
   padding: 0;
 }
+.reset-inside:hover { color: #c00000; }
+.reset-inside:active { transform: translateY(-50%) scale(0.95); }
 
-.reset-inside:hover   { color: red; }
-.reset-inside:active  { transform: translateY(-50%) scale(0.95); }
+/* ---------- dark mode ---------- */
+.dark-mode body { background-color: #004040; color: #ddd; }
 
-body.dark-mode .reset-inside { color: #ccc; }
-body.dark-mode .reset-inside:hover { color: #fff; }
+.dark-mode .window {
+  background-color: #1e1e1e;
+  border-color: #444;
+  box-shadow: 4px 4px 0 #000;
+  color: #ddd;
+}
 
+.dark-mode .window-body { background: #2a2a2a; color: #eee; }
+.dark-mode .title-bar { background: #000080; color: #fff; }
 
+.dark-mode input[type="text"],
+.dark-mode input[type="number"],
+.dark-mode select {
+  background-color: #2a2a2a;
+  color: #eee;
+  border-color: #555;
+}
 
+.dark-mode input[readonly] { background-color: #333; color: #ddd; }
+
+.dark-mode button {
+  background-color: #444;
+  color: #ddd;
+  border: 2px outset #666;
+}
+.dark-mode button:active:not(:disabled) { border-style: inset; }
+.dark-mode button:disabled { color: #888; }
+.dark-mode .title-bar-controls button { border: 1px solid #000; }
+
+.dark-mode fieldset { border-color: #555; }
+.dark-mode .hint { color: #bbb; }
+.dark-mode :focus-visible { outline-color: #fff; }
+
+.dark-mode .tooltip-box { background-color: #1c1c1c; color: #ddd; border-color: #888; }
+.dark-mode .toast { background: #1c1c1c; color: #ddd; border-color: #888; box-shadow: 2px 2px 0 #000; }
+
+.dark-mode .status-bar {
+  background: #1e1e1e;
+  color: #ff9090;
+  border-top-color: #000;
+  box-shadow: inset 1px 1px #000, inset -1px -1px #444;
+}
+.dark-mode .status-bar:empty::before { color: #ddd; }
+
+.dark-mode progress,
+.dark-mode progress::-webkit-progress-bar { background: #1e1e1e; border-color: #555; }
+.dark-mode progress::-webkit-progress-value { background: repeating-linear-gradient(to right, #6f8fff 0 8px, transparent 8px 10px); }
+.dark-mode progress::-moz-progress-bar { background: repeating-linear-gradient(to right, #6f8fff 0 8px, transparent 8px 10px); }
+
+.dark-mode .github-icon { filter: invert(1); }
+
+.dark-mode input[type="checkbox"],
+.dark-mode input[type="radio"] {
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  flex: none;
+  background-color: #2a2a2a;
+  border: 2px solid #777;
+  border-radius: 2px;
+  cursor: pointer;
+  position: relative;
+}
+.dark-mode input[type="radio"] { border-radius: 50%; }
+
+.dark-mode input[type="checkbox"]:checked::after {
+  content: "";
+  position: absolute;
+  left: 3px;
+  width: 4px;
+  height: 8px;
+  border: solid #ddd;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+.dark-mode input[type="radio"]:checked::after {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  border-radius: 50%;
+  background: #ddd;
+}
+
+.dark-mode .reset-inside { color: #ccc; background: transparent; border: none; }
+.dark-mode .reset-inside:hover { color: #fff; }
+
+/* ---------- touch / small screens ---------- */
 @media (hover: none) and (pointer: coarse) {
-  html, body {
-    margin: 0;
-    padding: 0;
-    width: 100%;
-    height: 100%;
-    background-color: teal;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    overflow: hidden;
-    font-size: 16px;
-    touch-action: manipulation;
-  }
+  body { font-size: 16px; touch-action: manipulation; }
+  .window { width: 380px; }
+  .window-body { padding: 16px; }
+  .title-bar { height: 32px; font-size: 15px; padding: 2px 8px; }
+  .title-bar-controls { gap: 4px; }
+  .title-bar-controls button { width: 24px; height: 24px; font-size: 14px; }
+  .app-title img.icon { width: 52px; height: 52px; }
+  input, button, select, label { font-size: 16px; }
+  .toast { top: 20px; bottom: auto; left: 50%; transform: translate(-50%, calc(-100% - 30px)); }
+  .toast.show { transform: translate(-50%, 0); }
+}
 
-  .window {
-    width: 90%;
-    max-width: 380px;
-    border: 2px solid #000;
-    background-color: #ccc;
-    box-shadow: 4px 4px 0 #444;
-  }
-
-  .window-body {
-    padding: 16px;
-  }
-
-  .title-bar {
-    height: 32px;
-    font-size: 15px;
-    padding: 2px 8px;
-  }
-
-  .title-bar-controls button {
-    width: 24px;
-    height: 24px;
-    font-size: 14px;
-  }
-
-  .app-title img.icon {
-    width: 52px;
-    height: 52px;
-  }
-
-  input,
-  button {
-    font-size: 16px;
-  }
-
-  .tooltip-box {
-    left: 50%;
-    transform: translateX(-85%);
-    width: 220px;
-  }
-
+@media (prefers-reduced-motion: reduce) {
+  .toast, .tooltip-box, .github-icon { transition: none; }
 }

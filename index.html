@@ -1,79 +1,161 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; media-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <meta name="referrer" content="no-referrer">
   <meta name="google-site-verification" content="III5vQViJSGhlOE23jI-CiSnw_uG5iRMHaek1vUhkUg" />
-  <meta name="description" content="Generate strong, customizable passwords instantly with CyroPass. Fast, secure, no tracking, no ads – just privacy-focused password generation.">
+  <meta name="description" content="Generate strong, customizable passwords and passphrases instantly with CyroPass. Fast, secure, no tracking, no ads – just privacy-focused password generation.">
+  <meta name="theme-color" content="#000080">
+  <link rel="canonical" href="https://cyropass.xyz/">
   <meta property="og:title" content="CyroPass – Free Password Generator (No Ads)">
   <meta property="og:description" content="Generate strong, customizable passwords instantly. No tracking, no ads – just privacy.">
-  <meta property="og:url" content="https://cyropass.xyz">
+  <meta property="og:url" content="https://cyropass.xyz/">
   <meta property="og:type" content="website">
-  <meta name="twitter:card" content="summary">
+  <meta property="og:image" content="https://cyropass.xyz/assets/images/CyroPass.png">
+  <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="CyroPass – Free Password Generator (No Ads)">
   <meta name="twitter:description" content="Generate secure passwords instantly. No tracking, no ads – just privacy.">
+  <meta name="twitter:image" content="https://cyropass.xyz/assets/images/CyroPass.png">
   <link rel="icon" href="assets/images/lock-icon.png" type="image/png">
+  <link rel="apple-touch-icon" href="assets/images/icon-180.png">
+  <link rel="manifest" href="manifest.json">
   <title>CyroPass – Free Password Generator (No Ads)</title>
+  <script src="theme-init.js"></script>
   <link rel="stylesheet" href="style.min.css">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "CyroPass",
+    "url": "https://cyropass.xyz/",
+    "description": "Free, private, client-side password and passphrase generator.",
+    "applicationCategory": "SecurityApplication",
+    "operatingSystem": "Any",
+    "browserRequirements": "Requires JavaScript",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+    "author": { "@type": "Person", "name": "Amirabbas Jadidi", "url": "https://amirabbasjadidi.ir" }
+  }
+  </script>
 </head>
 <body>
-  <div class="window">
+  <main class="window">
     <div class="title-bar">
       <div class="title-bar-text">CyroPass</div>
       <div class="title-bar-controls">
-        <button id="theme-toggle" aria-label="Toggle Theme">
-          <img id="theme-icon" src="assets/images/Day.webp" alt="Toggle Theme" width="15" height="15">
+        <button id="sound-toggle" type="button" aria-pressed="false" aria-label="Sound">
+          <svg viewBox="0 0 10 10" width="12" height="12" aria-hidden="true" shape-rendering="crispEdges">
+            <path d="M0 3h2l3-3v10l-3-3h-2z" fill="currentColor"/>
+            <path class="snd-on" d="M6.5 3.5v3M8.5 2v6" stroke="currentColor" fill="none"/>
+            <path class="snd-off" d="M6 3l4 4M10 3l-4 4" stroke="currentColor" fill="none"/>
+          </svg>
         </button>
-      <div class="tooltip">
-        <button aria-label="Help">?</button>
-        <div class="tooltip-box">
-          Set password length and pattern, then click Generate.  
-          Check "Ambiguous" to use confusing characters like I, l, 1, O, 0.
+        <button id="theme-toggle" type="button" aria-label="Switch to dark mode">
+          <img id="theme-icon" src="assets/images/Day.webp" alt="" width="15" height="15">
+        </button>
+        <div class="tooltip">
+          <button id="help-btn" type="button" aria-label="Help" aria-expanded="false" aria-controls="help-box" aria-describedby="help-box">?</button>
+          <div id="help-box" class="tooltip-box" role="tooltip">
+            Pick Password or Passphrase, set the options, then press Generate.
+            "Exclude ambiguous" drops look-alikes such as I l 1 O 0 o | ` ' ".
+            <br><br><b>Keys:</b> Enter in any field generates. Tab/Shift+Tab moves, Space toggles boxes, Esc closes this help.
+          </div>
         </div>
       </div>
-      </div>
     </div>
+
     <div class="window-body">
       <div class="app-title">
-      <img src="assets/images/lock-icon.png" alt="Secure password generator icon" class="icon">
-      <h1>CyroPass</h1>
+        <img src="assets/images/lock-icon.png" alt="" class="icon" width="50" height="50">
+        <h1>CyroPass</h1>
       </div>
       <p>Password Generator</p>
 
-    <div class="field-row">
-      <div class="left-side">
-        <label for="Ambiguous">Ambiguous:</label>
-        <input type="checkbox" id="Ambiguous">
-      </div>
-      <div class="right-side">
-        <label for="length">Length:</label>
-        <input type="number" id="length" value="12" min="1" max="100">
-      </div>
-    </div>
+      <fieldset class="mode-row">
+        <legend>Type</legend>
+        <label><input type="radio" name="type" value="password" checked> Password</label>
+        <label><input type="radio" name="type" value="passphrase"> Passphrase</label>
+      </fieldset>
 
+      <div id="password-options">
+        <div class="field-row">
+          <label for="length">Length (4–128):</label>
+          <input type="number" id="length" value="12" min="4" max="128" inputmode="numeric">
+        </div>
 
-      <div class="field-row-stacked">
-        <label for="regex">Characters</label>
-        <div class="input-wrapper">
-          <input id="regex" type="text" value="[\w\d\sym?-]">
-          <button type="button" id="reset-regex" class="reset-inside" title="Reset">&#x21BA;</button>
+        <fieldset id="simple-options" class="grid-2">
+          <legend>Characters</legend>
+          <label><input type="checkbox" id="upper" checked> A-Z</label>
+          <label><input type="checkbox" id="lower" checked> a-z</label>
+          <label><input type="checkbox" id="digits" checked> 0-9</label>
+          <label><input type="checkbox" id="symbols" checked> Symbols</label>
+        </fieldset>
+
+        <div id="advanced-options" class="field-row-stacked" hidden>
+          <label for="regex">Characters pattern</label>
+          <div class="input-wrapper">
+            <input id="regex" type="text" value="[\w\d\sym?-]" spellcheck="false" autocomplete="off" aria-describedby="regex-hint">
+            <button type="button" id="reset-regex" class="reset-inside" title="Reset pattern" aria-label="Reset pattern">&#x21BA;</button>
+          </div>
+          <small id="regex-hint" class="hint">Tokens: \w \d \l \u \sym, ranges like a-z, literals.</small>
+        </div>
+
+        <div class="checks">
+          <label><input type="checkbox" id="advanced"> Advanced (pattern)</label>
+          <label><input type="checkbox" id="excludeAmbiguous" checked> Exclude ambiguous</label>
+          <label><input type="checkbox" id="guarantee" checked> At least one of each type</label>
         </div>
       </div>
 
-      <div class="field-row-stacked">
-        <label for="password">Password</label>
-        <input id="password" type="text" readonly>
+      <div id="passphrase-options" hidden>
+        <div class="field-row">
+          <label for="words">Words (3–20):</label>
+          <input type="number" id="words" value="5" min="3" max="20" inputmode="numeric">
+        </div>
+        <div class="field-row">
+          <label for="separator">Separator:</label>
+          <select id="separator">
+            <option value="-">Hyphen  -</option>
+            <option value=" ">Space</option>
+            <option value=".">Period  .</option>
+            <option value="_">Underscore  _</option>
+            <option value="">None</option>
+          </select>
+        </div>
+        <div class="checks">
+          <label><input type="checkbox" id="capitalize"> Capitalize words</label>
+          <label><input type="checkbox" id="appendDigit"> Append a digit</label>
+        </div>
       </div>
 
-      <div class="field-row" style="justify-content: flex-end;">
-        <button id="generate">Generate</button>
+      <div class="field-row">
+        <label for="count">How many (1–10):</label>
+        <input type="number" id="count" value="1" min="1" max="10" inputmode="numeric">
+      </div>
+
+      <div class="field-row-stacked">
+        <span id="results-label" class="label">Password</span>
+        <div id="results" role="group" aria-labelledby="results-label"></div>
+      </div>
+
+      <div class="strength">
+        <progress id="strength-bar" max="128" value="0" aria-labelledby="strength-text"></progress>
+        <span id="strength-text">–</span>
+      </div>
+
+      <div class="field-row field-row-end">
+        <button id="generate" type="button">Generate</button>
       </div>
     </div>
-  </div>
+    <div id="status" class="status-bar" role="alert"></div>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <footer class="footer">
     <a href="https://github.com/Amirabbasjadidi/CyroPass" target="_blank" rel="noopener noreferrer">
-      <img src="assets/images/github.webp" alt="GitHub repository" class="github-icon">
+      <img src="assets/images/github.webp" alt="CyroPass on GitHub" class="github-icon" width="40" height="40">
     </a>
   </footer>
 
